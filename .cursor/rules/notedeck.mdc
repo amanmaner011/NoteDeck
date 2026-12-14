@@ -1,0 +1,34 @@
+---
+description: NoteDeck project conventions and decisions
+alwaysApply: true
+---
+
+# NoteDeck
+
+Personal tracker that turns Google Keep notes into dashboards.
+Expenses first; watchlist (movies/series/anime) later as a separate tracker module.
+Single user. Built to demonstrate the full DevOps lifecycle.
+
+## Architecture decisions (from the BRD, do not change without asking)
+- Modular monolith: one FastAPI service with modules
+  (ingestion, expenses, reports, auth). No microservices.
+- Backend: Python + FastAPI. Database: PostgreSQL. Cache: Redis (cache-aside, 5 min TTL).
+- Frontend: React dashboard with charts.
+- Containers: Docker. Orchestration: Kubernetes on a LOCAL cluster
+  (kind, minikube or k3s) packaged with Helm.
+- CI/CD: GitHub + Jenkins. Do NOT suggest GitHub Actions.
+- Observability: Prometheus, Grafana, structured JSON logs.
+- Ingestion: Android share sheet -> HTTP Shortcuts -> POST to the API.
+- Budget is 0: no paid services, no AWS/GCP/Azure, no Terraform for now.
+
+## Code conventions
+- Parser is a pure function/library: no DB or network access. Unit test it.
+- Ingestion must be idempotent (re-sending a note must not create duplicates).
+- Keep secrets out of Git. Use environment variables; never hardcode keys.
+- Small focused commits; work on feature branches, never directly on main.
+- Add tests with new features. Lint with ruff.
+
+## Working style
+- Explain what you change and why. The author needs to understand
+  every Dockerfile, pipeline and Helm file, so keep them simple and commented.
+- Prefer the simplest solution that meets the requirement.
