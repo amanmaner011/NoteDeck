@@ -17,6 +17,8 @@ HEADER_RE = re.compile(r"^(\d{1,2})\s+([A-Za-z]+)(?:\s+[A-Za-z]+)?$")
 EXPENSE_RE = re.compile(r"^(\d+)\s*rs\s+(.+)$", re.IGNORECASE)
 SUMMARY_RE = re.compile(r"^--\s*(\d+(?:\s*\+\s*\d+)*)\s*$")
 
+ROUNDING_TOLERANCE = 5  # rupees; daily totals in the notes are often rounded
+
 
 @dataclass
 class Expense:
@@ -77,7 +79,7 @@ def _find_mismatches(result: ParseResult) -> list[Mismatch]:
     return [
         Mismatch(s.date, totals.get(s.date, 0), s.total)
         for s in result.summaries
-        if totals.get(s.date, 0) != s.total
+        if abs(totals.get(s.date, 0) - s.total) > ROUNDING_TOLERANCE
     ]
 
 
