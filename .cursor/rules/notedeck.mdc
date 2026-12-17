@@ -1,8 +1,6 @@
 ---
-description: NoteDeck project conventions and decisions
 alwaysApply: true
 ---
-
 # NoteDeck
 
 Personal tracker that turns Google Keep notes into dashboards.
