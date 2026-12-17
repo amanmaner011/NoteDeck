@@ -1,6 +1,9 @@
 from datetime import date
+from pathlib import Path
 
 from app.expenses.parser import parse_notes
+
+FIXTURE = Path(__file__).parent / "fixtures" / "november_2026.txt"
 
 SAMPLE = """Expenses November 2026
 01 November Sunday
@@ -57,3 +60,19 @@ def test_mismatch_is_reported():
     assert len(mismatches) == 1
     assert mismatches[0].computed == 100
     assert mismatches[0].noted == 90
+
+
+def test_rounding_gap_is_not_a_mismatch():
+    text = "01 November Sunday\n100 rs Dosa\n--103\n"
+    assert parse_notes(text, year=2026).mismatches == []
+
+
+def test_real_november_notes():
+    result = parse_notes(FIXTURE.read_text(encoding="utf-8"), year=2026)
+    assert len(result.expenses) == 171
+    assert sum(e.amount for e in result.expenses) == 51501
+    assert len(result.summaries) == 30
+    assert [u.text for u in result.unparsed] == [
+        "rs Chicken Fried Noodles, Lolipop, Spirit"
+    ]
+    assert [m.date for m in result.mismatches] == [date(2026, 11, 5)]
